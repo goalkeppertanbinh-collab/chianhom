@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gọi tên ngẫu nhiên</title>
+<title>Chia nhóm lớp</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Lexend:wght@600;700&family=Baloo+2:wght@700;800&display=swap">
 <style>
-:root{--accent:#6d28d9;--hero-a:#6d28d9;--hero-b:#be185d}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#c4b5fd}}
-:root[data-theme="dark"]{--accent:#c4b5fd}
+:root{--accent:#be185d;--hero-a:#be185d;--hero-b:#c2410c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#f9a8d4}}
+:root[data-theme="dark"]{--accent:#f9a8d4}
 /* Nền giấy ô li, đầu trang màu riêng từng công cụ, thẻ bo tròn. */
 :root{
   --bg:#f5f7fc; --grid:rgba(55,80,150,.07); --card:#ffffff; --ink:#172033; --muted:#586176; --line:#dbe1ee;
@@ -76,101 +76,67 @@ canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </head>
 <body>
 <main>
-<header class="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.2 6L12 16.7 6.500 19.600l1.200-6L3.200 9.400l6.100-.8z"/></svg><div><h1>Gọi tên ngẫu nhiên</h1><p>Quay tên, công bằng và không lặp.</p></div></header>
+<header class="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.400.7 4 2.800 4 5.700"/></svg><div><h1>Chia nhóm lớp</h1><p>Xáo trộn rồi bay về từng đội.</p></div></header>
 <div class="tabs" role="tablist">
   <button role="tab" id="t-list" data-tab="list" aria-controls="p-list">1. Danh sách<span class="badge" id="count"></span></button>
-  <button role="tab" id="t-main" data-tab="main" aria-controls="p-main">2. Gọi tên</button>
+  <button role="tab" id="t-main" data-tab="main" aria-controls="p-main">2. Chia nhóm</button>
 </div>
 <div class="panel" role="tabpanel" id="p-list" aria-labelledby="t-list" hidden>
 <section class="card">
   <label><span>Danh sách lớp<span id="demo"> (đang là ví dụ)</span></span><textarea id="list" style="min-height:340px" placeholder="An, Bình, Chi&#10;hoặc mỗi dòng một tên"></textarea></label>
   <p class="note">Mỗi dòng một tên, hoặc cách nhau bằng dấu phẩy, chấm phẩy. Chọn hoặc kéo thả file Excel, Word, CSV, TXT. Danh sách tự lưu trên thiết bị này.</p>
-  <div class="btns"><button class="primary" id="done">Xong, sang Gọi tên →</button><button id="pickFile">📂 Chọn file</button><button id="wipe">Xoá danh sách</button></div>
+  <div class="btns"><button class="primary" id="done">Xong, sang Chia nhóm →</button><button id="pickFile">📂 Chọn file</button><button id="wipe">Xoá danh sách</button></div>
   <input type="file" id="file" accept=".xlsx,.xlsm,.docx,.csv,.txt" hidden>
 </section>
 </div>
 <div class="panel" role="tabpanel" id="p-main" aria-labelledby="t-main">
-<div class="games" role="group" aria-label="Chọn trò chơi">
-  <button data-game="reel" aria-pressed="false"><span aria-hidden="true">🎰</span>Máy quay</button>
-  <button data-game="wheel" aria-pressed="false"><span aria-hidden="true">🎡</span>Vòng quay</button>
-  <button data-game="race" aria-pressed="false"><span aria-hidden="true">🦆</span>Đua vịt</button>
-  <button data-game="box" aria-pressed="false"><span aria-hidden="true">🎁</span>Hộp quà</button>
-</div>
-<section class="stage" id="stage">
+<div class="arena" id="arena">
   <canvas class="fx" id="fx"></canvas>
-  <div class="bulbs" aria-hidden="true"></div>
-  <p class="count" id="left"></p>
-  <div class="reel" id="g-reel"><span class="finger l" aria-hidden="true">👉</span><div id="strip" aria-hidden="true"></div><span class="finger r" aria-hidden="true">👈</span></div>
-  <div id="g-wheel" hidden><span class="pointer" aria-hidden="true"></span><canvas id="wheel" role="img" aria-label="Vòng quay tên"></canvas><span class="hub" aria-hidden="true">⭐</span></div>
-  <div id="g-race" hidden></div>
-  <div id="g-box" hidden></div>
-  <button id="banner" hidden><span class="party" aria-hidden="true"><i>🐯</i><i>🐰</i><i>🎉</i><i>🐸</i><i>🐼</i></span><b id="winner"></b><small>Chạm để đóng</small></button>
-  <p class="sr" id="said" aria-live="polite"></p>
-  <button id="go">GỌI TÊN</button>
-  <div class="opts">
-    <label class="check"><input type="checkbox" id="once">Không gọi lặp</label>
-    <label class="check"><input type="checkbox" id="fxon" checked>Hiệu ứng</label>
-    <label class="check"><input type="checkbox" id="snd">Âm thanh</label>
-    <button id="full">Toàn màn hình</button>
-  </div>
-  <div class="bulbs" aria-hidden="true"></div>
-</section>
-<section class="card">
-  <h2>Đã gọi trong lượt này</h2>
-  <div class="row" id="history"></div>
-  <div class="btns"><button id="reset">Bắt đầu lượt mới</button></div>
-</section>
+  <section class="card">
+    <div class="games" role="group" aria-label="Chọn kiểu chia">
+      <button data-game="fly" aria-pressed="false"><span aria-hidden="true">🚀</span>Bay về đội</button>
+      <button data-game="flip" aria-pressed="false"><span aria-hidden="true">🃏</span>Lật thẻ</button>
+      <button data-game="drum" aria-pressed="false"><span aria-hidden="true">🎱</span>Lồng cầu</button>
+    </div>
+    <div class="grid">
+      <label>Cách chia<select id="mode"><option value="groups">Theo số nhóm</option><option value="size">Theo số bạn tối đa mỗi nhóm</option></select></label>
+      <label id="numLabel">Số nhóm<input id="num" type="number" min="1" value="4"></label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="lead">Chọn nhóm trưởng</label>
+      <label class="check"><input type="checkbox" id="fxon" checked>Hiệu ứng</label>
+      <label class="check"><input type="checkbox" id="snd">Âm thanh</label>
+    </div>
+    <div class="btns"><button class="primary" id="go">Chia nhóm</button><button id="copy">Sao chép</button><button id="full">Toàn màn hình</button></div>
+  </section>
+  <p class="note" id="summary" aria-live="polite"></p>
+  <div id="pool" hidden></div>
+  <div id="out"></div>
+</div>
 </div>
 <style>
-.stage{--h:82px;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 14px;border-radius:24px;color:#fff;overflow:hidden;text-align:center;
-  background:radial-gradient(ellipse at 50% 38%,#59318f 0,#2a1650 45%,#120a26 100%);box-shadow:0 22px 40px -24px #2a1650}
-.stage:fullscreen{--h:20vh;border-radius:0;justify-content:center}
-.bulbs{width:100%;height:10px;background:radial-gradient(circle,#ffd54a 3.5px,transparent 4.5px) 0 0/22px 10px repeat-x;opacity:.55}
-.spinning .bulbs{animation:run .35s linear infinite;opacity:1}
-@keyframes run{to{background-position:22px 0}}
-.count{margin:0;font-size:14px;color:#d9ccf7}
-.reel{position:relative;width:100%;max-width:640px;height:calc(var(--h) * 3);overflow:hidden}
-.reel::before{content:"";position:absolute;left:4px;right:4px;top:var(--h);height:var(--h);border:3px solid #ffd54a;border-radius:18px;background:rgba(255,213,74,.1);box-shadow:0 0 26px rgba(255,213,74,.45)}
-#strip{position:relative;will-change:transform}
-#strip div{height:var(--h);display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 14px;font:700 clamp(30px,9vw,54px)/1 var(--f-head);opacity:.38}
-.stage:fullscreen #strip div{font-size:min(10vh,9vw)}
-#strip div:nth-child(2){opacity:1}
-.spinning #strip div{opacity:.9}
-#strip div.win{color:#ffd54a;opacity:1;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-#go{width:100%;max-width:340px;min-height:62px;border:0;border-radius:99px;font:700 21px var(--f-head);letter-spacing:.06em;color:#3a1d00;background:linear-gradient(180deg,#ffe27a,#ffb020);box-shadow:0 6px 0 #a96a00,0 14px 26px -8px #000}
-#go:active{transform:translateY(4px);box-shadow:0 2px 0 #a96a00}
-#go:focus-visible{outline:3px solid #fff}
-.opts{display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:center;align-items:center}
-.opts label.check{color:#fff}
-.opts input[type=checkbox]{accent-color:#ffb020}
-.opts button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-.stage>*{flex:none}
-#g-wheel{position:relative;width:min(100%,460px)}
-.stage:fullscreen #g-wheel{width:min(68vh,92vw)}
-#wheel{display:block;width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 6px #ffd54a,0 0 34px rgba(255,213,74,.5)}
-.pointer{position:absolute;z-index:2;top:-12px;left:50%;translate:-50% 0;border:15px solid transparent;border-top:30px solid #fff;border-bottom:0;filter:drop-shadow(0 3px 3px #0008)}
-#g-race{width:100%;max-width:760px;display:flex;flex-direction:column;gap:7px;min-height:240px;justify-content:center}
-.lane{display:grid;grid-template-columns:minmax(64px,28%) 1fr;gap:8px;align-items:center}
-.who{text-align:right;font-weight:600;font-size:14px;overflow-wrap:anywhere;line-height:1.25}
-.track{position:relative;height:36px;border-radius:99px;border-right:6px dashed #fff;background:repeating-linear-gradient(100deg,#1d6fb8 0 18px,#2580cf 18px 36px)}
-.duck{position:absolute;left:0;top:2px;width:34px;font-size:26px;line-height:32px;scale:-1 1}
-.spinning .duck{animation:bob .22s ease-in-out infinite alternate}
-@keyframes bob{from{translate:0 -2px;rotate:-6deg}to{translate:0 2px;rotate:6deg}}
-.lane.first .who{color:#ffd54a}
-.lane.first .track{box-shadow:0 0 0 3px #ffd54a,0 0 18px #ffd54a}
-#g-box{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:9px;min-height:180px;align-content:center}
-.box{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:66px;padding:4px;border:0;border-radius:14px;font:700 19px var(--f-head);color:#fff;background:linear-gradient(160deg,#ff5d8f,#b5179e);box-shadow:0 5px 0 #6d0f5f}
-.box small{font-size:20px;line-height:1.1}
-.box:nth-child(4n+2){background:linear-gradient(160deg,#4cc9f0,#3a56d4);box-shadow:0 5px 0 #24368c}
-.box:nth-child(4n+3){background:linear-gradient(160deg,#ffb020,#e8590c);box-shadow:0 5px 0 #96390a}
-.box:nth-child(4n){background:linear-gradient(160deg,#3ddc84,#0f8a5f);box-shadow:0 5px 0 #07573b}
-.box.open{background:#ffd54a;color:#3a1d00;box-shadow:0 5px 0 #a96a00;font-size:14px;overflow-wrap:anywhere}
-#banner{position:fixed;inset:0;z-index:14;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;border:0;border-radius:0;background:rgba(18,8,40,.92);color:#fff;padding:20px}
-#banner:hover,#banner:active{transform:none}
-#banner b{font:700 clamp(36px,11vw,84px)/1.2 var(--f-head);color:#ffd54a;overflow-wrap:anywhere;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-#banner small{font:400 13px var(--f-body);opacity:.75}
+.arena{display:flex;flex-direction:column;gap:12px}
+.arena:fullscreen{background:var(--bg);color:var(--ink);padding:24px;overflow:auto}
+#pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#59318f,#1b0f36);color:#fff}
+#pool span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:600;border:1px solid rgba(255,255,255,.28)}
+#pool.shake span{animation:shake .25s ease-in-out infinite alternate}
+#pool.shake span:nth-child(even){animation-delay:-.12s}
+@keyframes shake{from{rotate:-6deg}to{rotate:6deg}}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;align-items:start}
+.team{border:2px solid var(--c);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 14px 24px -20px var(--c);min-width:0}
+.team h2{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--c);color:#fff}
+.team h2 small{font:400 13px var(--f-body);opacity:.9}
+.team ul{list-style:none;margin:0;padding:9px;display:flex;flex-direction:column;gap:6px}
+.team li,.fly{padding:7px 10px;border-radius:11px;background:color-mix(in srgb,var(--c) 15%,var(--card));color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.team li.lead{background:var(--c);color:#fff}
+.team li.lead::before{content:"★ "}
+.team li.ghost{visibility:hidden}
+.fly{position:fixed;z-index:12;margin:0;text-align:center;box-shadow:0 12px 22px -10px rgba(0,0,0,.5);pointer-events:none}
+.team li.down{position:relative;color:transparent;background:var(--c)}
+.team li.down::before{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+#pool.drum{display:block;position:relative;overflow:hidden;width:min(100%,380px);aspect-ratio:1;margin:0 auto;padding:0;border-radius:50%;border:7px solid #ffd54a;box-shadow:0 0 34px rgba(255,213,74,.45),inset 0 0 40px #0008}
+#pool.drum span{position:absolute;left:50%;top:50%;padding:5px 10px;font-size:12px;white-space:nowrap;color:#1b0f36;border:0;box-shadow:0 3px 6px #0006}
+#pool.drum span:nth-child(5n+1){background:#ffe066}#pool.drum span:nth-child(5n+2){background:#80ed99}#pool.drum span:nth-child(5n+3){background:#8bdcf7}#pool.drum span:nth-child(5n+4){background:#ffb3c9}#pool.drum span:nth-child(5n){background:#d9bcff}
 </style>
 
 <style>
@@ -550,260 +516,176 @@ function fileImport(input, button, area, done){
   area.ondragover = e => e.preventDefault();
   area.ondrop = e => { if(e.dataTransfer.files.length){ e.preventDefault(); load(e.dataTransfer.files[0]); } };
 }
-const DEMO = 'An\nBình\nChi\nDũng\nGiang\nHà\nKhang\nLinh\nMinh\nNgọc';
-const saved = store.get('goiten', null);
-const s = Object.assign({list: DEMO, called: [], once: true, snd: true, game: 'reel'}, saved || {});
-let busy = false;
-const save = () => store.set('goiten', s);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const everyone = () => names(s.list);
-const eligible = () => everyone().map((_, i) => i).filter(i => !s.once || !s.called.includes(i));
-const run = (ms, step) => new Promise(done => {
-  if(calm()){ step(1); done(); return; }
-  const t0 = performance.now();
-  (function frame(t){ const u = Math.min(1, Math.max(0, (t - t0) / ms)); step(u); if(u < 1) requestAnimationFrame(frame); else done(); })(t0);
-});
-function info(){
-  const all = everyone(), n = all.length;
-  $('#count').textContent = n;
-  $('#left').textContent = s.once ? `Còn ${Math.max(0, n - s.called.length)}/${n} bạn chưa được gọi` : `Lớp có ${n} bạn`;
-  $('#history').innerHTML = s.called.length ? s.called.map((i, k) => `<span class="chip">${k+1}. ${esc(all[i])}</span>`).join('') : '<span class="note">Chưa gọi ai.</span>';
+function makeGroups(list, mode, num){
+  const n = list.length, k = Math.min(n, mode === 'size' ? Math.ceil(n / num) : num);
+  const groups = Array.from({length: k}, () => []);
+  shuffle(list).forEach((x, i) => groups[i % k].push(x));
+  return groups;
 }
-function setBusy(on){
-  busy = on; lockTabs(on);
-  document.querySelectorAll('#go,#once,#reset,[data-game]').forEach(b => b.disabled = on);
-  $('#stage').classList.toggle('spinning', on);
-}
-const TALK = {
-  reel: ['Ai là người may mắn tiếp theo?', 'Quay quay… ai đây ta?'],
-  wheel: ['Bấm QUAY nào cả lớp ơi!', 'Vòng quay chạy rồi, hồi hộp quá!'],
-  race: ['Các bạn thú đã sẵn sàng. Cổ vũ nào!', 'Xuất phát! Cố lên, cố lên!'],
-  box: ['Chọn một hộp quà bí mật nào!', 'Mở ra xem là ai…']
-};
-function won(i){
-  say(`Hoan hô ${everyone()[i]}! 🎉`, 'cheer');
-  s.called = s.called.filter(k => k !== i); s.called.push(i); save(); info();
-  $('#said').textContent = everyone()[i]; fanfare(); confetti($('#fx'));
-}
-function banner(i){ $('#winner').textContent = everyone()[i]; $('#banner').hidden = false; }
-
-/* ---------- 1. Máy quay ---------- */
-function paint(list, win){
-  $('#strip').innerHTML = list.map((x, i) => `<div${win && i === 1 ? ' class="win"' : ''}><span>${esc(x)}</span></div>`).join('');
-  $('#strip').style.transform = 'translateY(0)';
-  fit();
-}
-function fit(){
-  document.querySelectorAll('#strip div').forEach(d => {
-    d.style.fontSize = '';
-    const room = d.clientWidth - 96, need = d.firstElementChild.offsetWidth;
-    if(need > room && room > 0) d.style.fontSize = Math.floor(parseFloat(getComputedStyle(d).fontSize) * room / need * .95) + 'px';
-  });
-}
-const reel = {
-  button: 'GỌI TÊN',
-  idle(){ const a = everyone(); paint([a[0] || '', 'Sẵn sàng?', a[1] || '']); },
-  async play(pool, pick){
-    const all = everyone(), others = all.filter(x => x !== all[pick]);
-    const any = () => others.length ? others[rand(others.length)] : all[pick];
-    const start = [...document.querySelectorAll('#strip div')].map(d => d.textContent);
-    const seq = [...start, ...Array.from({length: 34}, any), all[pick], any()];
-    paint(seq);
-    const h = $('#strip div').offsetHeight, end = seq.length - 3; let last = 0;
-    await run(3400, u => {
-      const p = end * (1 - Math.pow(1 - u, 3.4));
-      $('#strip').style.transform = `translateY(${-p * h}px)`;
-      if(Math.floor(p) !== last){ last = Math.floor(p); tone(620 + 300 * u, .05); }
-    });
-    paint([seq[end], all[pick], seq[end + 2]], true);
-  }
-};
-
-/* ---------- 2. Vòng quay ---------- */
-const COLORS = ['#ff6f9c','#ffb020','#4cc9f0','#80ed99','#c89bff','#ff9f43','#7aa2ff','#ffe066'];
-let angle = 0, drawn = [];
-function drawWheel(pool){
-  drawn = pool;
-  const cv = $('#wheel'), size = cv.clientWidth || 320, d = window.devicePixelRatio || 1;
-  cv.width = cv.height = size * d;
-  const g = cv.getContext('2d'), r = size / 2 - 3, n = Math.max(pool.length, 1), a = 2 * Math.PI / n, all = everyone();
-  g.scale(d, d); g.translate(size / 2, size / 2);
-  for(let i = 0; i < n; i++){
-    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, i * a, (i + 1) * a); g.closePath();
-    g.fillStyle = COLORS[n % COLORS.length === 1 && i === n - 1 ? 3 : i % COLORS.length]; g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1; g.stroke();
-  }
-  g.font = `600 ${Math.max(8, Math.min(size / 19, r * a * .6))}px "Be Vietnam Pro",system-ui,sans-serif`;
-  g.fillStyle = '#1b0f36'; g.textAlign = 'right'; g.textBaseline = 'middle';
-  pool.forEach((k, i) => {
-    const label = all[k].length > 14 ? all[k].split(' ').slice(-2).join(' ') : all[k];
-    g.save(); g.rotate((i + .5) * a); g.fillText(label, r - 9, 0, r * .72); g.restore();
-  });
-  g.beginPath(); g.arc(0, 0, size * .07, 0, 7); g.fillStyle = '#fff'; g.fill();
-  cv.style.transform = `rotate(${angle}rad)`;
-}
-const wheel = {
-  button: 'QUAY',
-  idle(pool){ drawWheel(pool); },
-  async play(pool, pick){
-    drawWheel(pool);
-    const turn = 2 * Math.PI, a = turn / pool.length, from = angle;
-    const target = -Math.PI / 2 - (pool.indexOf(pick) + .15 + Math.random() * .7) * a;
-    const move = turn * 6 + (((target - from) % turn) + turn) % turn;
-    let last = -1;
-    const pin = $('.pointer');
-    await run(5000, u => {
-      angle = from + move * (1 - Math.pow(1 - u, 4));
-      $('#wheel').style.transform = `rotate(${angle}rad)`;
-      const seg = Math.floor(((((-Math.PI / 2 - angle) % turn) + turn) % turn) / a);
-      if(seg !== last){ last = seg; tone(760, .035); pin.animate([{rotate: '0deg'}, {rotate: '-20deg'}, {rotate: '0deg'}], {duration: 90}); }
-    });
-  }
-};
-
-/* ---------- 3. Đua vịt ---------- */
-const ZOO = ['🦆','🐢','🐇','🐸','🐖','🐧','🐝','🦀','🐌','🐕'];
-function lanes(ids){
-  const all = everyone(), zoo = shuffle(ZOO);
-  $('#g-race').innerHTML = ids.map((k, i) => `<div class="lane" data-id="${k}"><span class="who">${esc(all[k])}</span><div class="track"><span class="duck">${zoo[i]}</span></div></div>`).join('')
-    || '<p class="count">Đã gọi hết lớp.</p>';
-}
-const race = {
-  button: 'XUẤT PHÁT',
-  idle(pool){ lanes(shuffle(pool).slice(0, 6)); },
-  async play(pool, pick){
-    /* chọn người thắng trước (công bằng cả lớp), rồi thêm 5 bạn đua cùng */
-    const ids = shuffle([pick, ...shuffle(pool.filter(k => k !== pick)).slice(0, 5)]);
-    lanes(ids);
-    const ducks = [...document.querySelectorAll('.duck')];
-    const runners = ids.map(k => ({end: k === pick ? 1 : .78 + Math.random() * .17, freq: 2 + Math.random() * 3, phase: Math.random() * 6}));
-    const rows = [...document.querySelectorAll('.lane')];
-    let beat = 0, leader = -1;
-    await run(6500, u => {
-      let front = 0, far = -1;
-      runners.forEach((r, i) => {
-        const p = Math.max(0, Math.min(r.end === 1 ? 1 : .97, u * r.end + Math.sin(u * r.freq * Math.PI + r.phase) * .28 * u * (1 - u)));
-        ducks[i].style.left = `calc(${p * 100}% - ${p * 38}px)`;
-        if(p > far){ far = p; front = i; }
-      });
-      if(front !== leader && u > .12 && u < .92){
-        rows.forEach((row, i) => row.classList.toggle('lead', i === front));
-        leader = front; say(`${ducks[front].textContent} ${lastName(everyone()[ids[front]])} đang dẫn đầu!`, 'think');
-      }
-      if(Math.floor(u * 26) !== beat){ beat = Math.floor(u * 26); tone(beat % 2 ? 300 : 380, .07); }
-    });
-    rows.forEach(row => row.classList.toggle('lead', +row.dataset.id === pick));
-    document.querySelector(`.lane[data-id="${pick}"]`).classList.add('first');
-  }
-};
-
-/* ---------- 4. Hộp quà ---------- */
-let hidden = [];
-function boxes(pool){
-  hidden = shuffle(pool);
-  $('#g-box').innerHTML = hidden.map((_, k) => `<button class="box" data-k="${k}" aria-label="Hộp số ${k+1}" style="--d:${(k * 7 % 23) / 8}s"><i class="lid"></i><b>${k+1}</b></button>`).join('')
-    || '<p class="count">Đã gọi hết lớp.</p>';
-}
-const box = {
-  button: 'XÁO HỘP',
-  idle(pool){ boxes(pool); },
-  async shake(pool){
-    boxes(pool);
-    if(calm()) return;
-    document.querySelectorAll('.box').forEach((b, i) => b.animate([{transform: 'rotate(0)'}, {transform: 'rotate(-12deg) scale(.85)'}, {transform: 'rotate(12deg)'}, {transform: 'rotate(0)'}], {duration: 500, delay: (i % 6) * 40}));
-    for(let k = 0; k < 6; k++) tone(400 + k * 60, .06, k * .08);
-    await sleep(750);
-  }
-};
-async function openBox(el){
-  if(busy || el.classList.contains('open')) return;
-  const pick = hidden[+el.dataset.k];
-  unlock(); setBusy(true); say(TALK.box[1], 'think');
-  try{
-    if(!calm()){
-      for(let k = 0; k < 5; k++) tone(300 + k * 90, .08, k * .1);
-      await el.animate([{transform: 'scale(1)'}, {transform: 'scale(1.25) rotate(-8deg)'}, {transform: 'scale(1.25) rotate(8deg)'}, {transform: 'scale(1.3) rotateY(90deg)'}], {duration: 650}).finished;
+if(typeof document !== 'undefined'){
+  const COLORS = ['#e11d48','#2563eb','#047857','#b45309','#7c3aed','#0e7490','#c026d3','#4d7c0f'];
+  const DEMO = 'An\nBình\nChi\nDũng\nGiang\nHà\nKhang\nLinh\nMinh\nNgọc\nPhúc\nQuân\nThảo\nTrang\nUyên\nVy';
+  const saved = store.get('chianhom', null);
+  const s = Object.assign({list: DEMO, mode: 'groups', num: 4, lead: true, snd: true, game: 'fly', groups: []}, saved || {});
+  const PETS = ['🐯','🐬','🐸','🦊','🐼','🦁','🐝','🦉'];
+  const TEAMS = ['Hổ Con','Cá Heo','Ếch Xanh','Cáo Lửa','Gấu Trúc','Sư Tử','Ong Chăm','Cú Mèo'];
+  let busy = false;
+  const save = () => store.set('chianhom', s);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const label = () => $('#numLabel').firstChild.textContent = s.mode === 'size' ? 'Số bạn tối đa mỗi nhóm' : 'Số nhóm';
+  const render = ghost => {
+    $('#out').innerHTML = s.groups.map((g, i) => `<section class="team" style="--c:${COLORS[i % COLORS.length]}"><h2><span class="ava" aria-hidden="true">${PETS[i % PETS.length]}</span><span class="tn">Nhóm ${i+1}<em>${TEAMS[i % TEAMS.length]} · ${g.length} bạn</em></span></h2><ul>${g.map((x, j) => `<li class="${s.lead && !j ? 'lead' : ''}${ghost ? ' ghost' : ''}">${esc(x)}</li>`).join('')}</ul></section>`).join('');
+    $('#count').textContent = names(s.list).length;
+    $('#summary').textContent = s.groups.length ? `${s.groups.flat().length} học sinh, ${s.groups.length} nhóm${s.lead ? '. ★ là nhóm trưởng' : ''}` : 'Bấm “Chia nhóm” để bắt đầu.';
+  };
+  async function mixUp(pool){
+    pool.classList.add('shake');
+    for(let k = 0; k < 7; k++){
+      const chips = [...pool.children], before = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+      shuffle(chips).forEach(c => pool.append(c));
+      chips.forEach(c => { const a = before.get(c), b = c.getBoundingClientRect(); c.animate([{transform: `translate(${a.left - b.left}px,${a.top - b.top}px)`}, {transform: 'none'}], {duration: 190, easing: 'ease-in-out'}); });
+      tone(380 + k * 40, .06);
+      await sleep(210);
     }
-    el.classList.add('open');
-    el.innerHTML = `<span class="pet">${oneOf(['🐣','🐱','🐶','🐰','🦄','🐥','🐻'])}</span><span class="nm">${esc(lastName(everyone()[pick]))}</span>`;
-    won(pick);
-    await sleep(calm() ? 0 : 450);
-    banner(pick);
-  }finally{ setBusy(false); }
+    pool.classList.remove('shake');
+  }
+  async function fly(chip, li, k){
+    const a = chip.getBoundingClientRect(), b = li.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'fly'; el.textContent = li.textContent;
+    el.style.cssText = `left:${a.left}px;top:${a.top}px;width:${b.width}px;--c:${li.closest('.team').style.getPropertyValue('--c')}`;
+    $('#arena').append(el); chip.style.visibility = 'hidden';
+    await el.animate([{transform: 'none'}, {transform: `translate(${(b.left - a.left) / 2}px,${(b.top - a.top) / 2 - 50}px) scale(1.15)`, offset: .5}, {transform: `translate(${b.left - a.left}px,${b.top - a.top}px)`}], {duration: 520, easing: 'ease-in-out', fill: 'forwards'}).finished;
+    el.remove(); li.classList.remove('ghost');
+    li.animate([{transform: 'scale(1.18)'}, {transform: 'none'}], {duration: 220});
+    tone(520 + (k % 8) * 60, .07);
+  }
+  /* Kiểu 1: xáo trộn rồi bay về đội */
+  const slots = () => [...$('#out').children].map(t => [...t.querySelectorAll('li')]);
+  const chips = () => shuffle(s.groups.flatMap((g, i) => g.map((x, j) => ({x, i, j}))))
+    .map(t => `<span data-i="${t.i}" data-j="${t.j}">${esc(t.x)}</span>`).join('');
+  /* lần lượt: bạn thứ 1 của mọi nhóm, rồi bạn thứ 2... */
+  const turns = teams => { const out = []; for(let j = 0; j < Math.max(...teams.map(t => t.length)); j++) teams.forEach((t, i) => t[j] && out.push({li: t[j], i, j})); return out; };
+  async function playFly(){
+    render(true);
+    const pool = $('#pool'); pool.innerHTML = chips(); pool.hidden = false;
+    $('#summary').textContent = 'Đang xáo trộn…';
+    pool.scrollIntoView({behavior: 'smooth', block: 'start'});
+    await mixUp(pool);
+    const teams = slots(), step = Math.min(140, 3200 / pool.children.length);
+    await Promise.all(shuffle([...pool.children]).map(async (chip, k) => {
+      await sleep(k * step);
+      await fly(chip, teams[+chip.dataset.i][+chip.dataset.j], k);
+    }));
+  }
+  /* Kiểu 2: lật thẻ */
+  async function playFlip(){
+    render();
+    const teams = slots(), order = turns(teams);
+    order.forEach(t => t.li.classList.add('down'));
+    $('#summary').textContent = 'Đang lật thẻ…';
+    $('#out').scrollIntoView({behavior: 'smooth', block: 'start'});
+    await sleep(900);
+    const step = Math.min(340, 7000 / order.length);
+    for(const [k, t] of order.entries()){
+      t.li.classList.remove('down');
+      t.li.animate([{transform: 'rotateY(90deg) scale(1.2)'}, {transform: 'none'}], {duration: 360, easing: 'ease-out'});
+      tone(440 + (k % 8) * 70, .08);
+      await sleep(step);
+    }
+    await sleep(300);
+  }
+  /* Kiểu 3: lồng cầu bốc thăm */
+  async function playDrum(){
+    render(true);
+    const pool = $('#pool'); pool.className = 'drum'; pool.innerHTML = chips(); pool.hidden = false;
+    $('#summary').textContent = 'Lồng cầu đang quay…';
+    pool.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const R = pool.clientWidth / 2;
+    const balls = [...pool.children].map(el => {
+      const a = Math.random() * 6.28, d = Math.random() * R * .6, v = Math.random() * 6.28;
+      return {el, w: el.offsetWidth / 2, h: el.offsetHeight / 2, x: Math.cos(a) * d, y: Math.sin(a) * d, vx: Math.cos(v) * 5, vy: Math.sin(v) * 5};
+    });
+    let on = true;
+    (function roll(){
+      if(!on) return;
+      balls.forEach(b => {
+        if(b.out) return;
+        b.x += b.vx; b.y += b.vy;
+        const d = Math.hypot(b.x, b.y), edge = Math.max(10, R - b.w - 4);
+        if(d > edge){
+          const nx = b.x / d, ny = b.y / d, dot = b.vx * nx + b.vy * ny;
+          b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny; b.x = nx * edge; b.y = ny * edge;
+        }
+        b.el.style.transform = `translate(${b.x - b.w}px,${b.y - b.h}px)`;
+      });
+      requestAnimationFrame(roll);
+    })();
+    try{
+      for(let k = 0; k < 14; k++){ tone(240 + (k % 3) * 60, .05); await sleep(130); }
+      const order = turns(slots()), step = Math.min(450, 9000 / order.length), flights = [];
+      for(const [k, t] of order.entries()){
+        const ball = balls.find(b => +b.el.dataset.i === t.i && +b.el.dataset.j === t.j);
+        ball.out = true;
+        flights.push(fly(ball.el, t.li, k));
+        await sleep(step);
+      }
+      await Promise.all(flights);
+    }finally{ on = false; }
+  }
+  const SHOWS = {fly: playFly, flip: playFlip, drum: playDrum};
+  if(!SHOWS[s.game]) s.game = 'fly';
+  const pressed = () => document.querySelectorAll('[data-game]').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === s.game));
+  const lock = on => { busy = on; lockTabs(on); document.querySelectorAll('#go,[data-game],#mode,#num').forEach(b => b.disabled = on); };
+  async function go(){
+    if(busy) return;
+    const list = names(s.list), num = Math.max(1, parseInt(s.num) || 1);
+    if(!list.length){ toast('Hãy nhập danh sách lớp'); return; }
+    unlock();
+    s.groups = makeGroups(list, s.mode, num); save();
+    if(calm()){ render(); return; }
+    lock(true);
+    say({fly: 'Xáo trộn nào! Ai về đội nào đây?', flip: 'Lật thẻ nhé… đội của ai đây?', drum: 'Lồng cầu quay rồi, hồi hộp quá!'}[s.game], 'think');
+    try{
+      await SHOWS[s.game]();
+      fanfare(); confetti($('#fx')); say('Xong rồi! Các đội vỗ tay chào nhau nào! 🎉', 'cheer');
+    }finally{
+      lock(false);
+      const pool = $('#pool'); pool.hidden = true; pool.className = ''; pool.innerHTML = '';
+      render();
+    }
+  }
+  addHost($('#arena'), $('#summary'));
+  decorate($('#arena'), ['☁️','🎈','⭐','🦋','☁️','🌸']);
+  say('Bấm “Chia nhóm”, mình chia đội cho!');
+  pressed();
+  document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { if(!busy){ s.game = b.dataset.game; save(); pressed(); } });
+  $('#list').value = s.list; $('#mode').value = s.mode; $('#num').value = s.num; $('#lead').checked = s.lead; $('#snd').checked = s.snd;
+  const setList = text => { s.list = text; save(); $('#count').textContent = names(text).length; };
+  $('#list').oninput = e => setList(e.target.value);
+  const demo = () => $('#demo').hidden = s.list !== DEMO;
+  $('#list').addEventListener('input', demo);
+  $('#wipe').addEventListener('click', demo);
+  fileImport($('#file'), $('#pickFile'), $('#list'), text => { $('#list').value = text; setList(text); demo(); });
+  demo();
+  armed($('#wipe'), () => { $('#list').value = ''; setList(''); });
+  $('#mode').onchange = e => { s.mode = e.target.value; save(); label(); };
+  $('#num').oninput = e => { s.num = e.target.value; save(); };
+  $('#lead').onchange = e => { s.lead = e.target.checked; save(); if(!busy) render(); };
+  $('#snd').onchange = e => { s.snd = e.target.checked; save(); };
+  $('#go').onclick = go;
+  $('#copy').onclick = () => { if(s.groups.length) copyText(s.groups.map((g, i) => `Nhóm ${i+1}:\n` + g.map((x, j) => `- ${x}${s.lead && !j ? ' (nhóm trưởng)' : ''}`).join('\n')).join('\n\n')); };
+  fullscreen($('#full'), $('#arena'));
+  fxSwitch(s, save);
+  label();
+  render();
+  const sorted = a => JSON.stringify(a.slice().sort());
+  const show = tabs(s.tab || (saved ? 'main' : 'list'), id => {
+    s.tab = id; if(saved || id === 'main') save();
+    if(id === 'main' && s.groups.length && sorted(s.groups.flat()) !== sorted(names(s.list))){ s.groups = []; save(); render(); }
+  });
+  $('#done').onclick = () => show('main');
 }
-
-/* ---------- Điều khiển chung ---------- */
-const GAMES = {reel, wheel, race, box};
-if(!GAMES[s.game]) s.game = 'reel';
-function redraw(){
-  $('#banner').hidden = true;
-  GAMES[s.game].idle(eligible());
-  say(TALK[s.game][0]);
-}
-function setGame(id){
-  s.game = id;
-  document.querySelectorAll('[data-game]').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === id));
-  Object.keys(GAMES).forEach(k => $('#g-' + k).hidden = k !== id);
-  $('#go').textContent = GAMES[id].button;
-  $('#stage').classList.remove('t-reel', 't-wheel', 't-race', 't-box');
-  $('#stage').classList.add('t-' + id);
-  redraw();
-}
-async function call(){
-  if(busy) return;
-  if(!everyone().length){ toast('Hãy nhập danh sách lớp'); return; }
-  const pool = eligible();
-  if(!pool.length){ toast('Đã gọi hết lớp. Bấm “Bắt đầu lượt mới”.'); return; }
-  unlock(); $('#banner').hidden = true;
-  setBusy(true);
-  try{
-    if(s.game === 'box'){ await box.shake(pool); return; }
-    const pick = pool[rand(pool.length)];
-    say(TALK[s.game][1], 'think');
-    await GAMES[s.game].play(pool, pick);
-    won(pick);
-    if(s.game !== 'reel'){ await sleep(calm() ? 0 : 700); banner(pick); }
-  }finally{ setBusy(false); }
-}
-const reset = () => { s.called = []; save(); info(); redraw(); };
-$('#list').value = s.list; $('#once').checked = s.once; $('#snd').checked = s.snd;
-const setList = text => {
-  const before = everyone().join('\n'); s.list = text; save();
-  if(names(text).join('\n') !== before) reset();
-};
-$('#list').oninput = e => setList(e.target.value);
-const demo = () => $('#demo').hidden = s.list !== DEMO;
-$('#list').addEventListener('input', demo);
-$('#wipe').addEventListener('click', demo);
-fileImport($('#file'), $('#pickFile'), $('#list'), text => { $('#list').value = text; setList(text); demo(); });
-demo();
-armed($('#wipe'), () => { $('#list').value = ''; setList(''); });
-$('#once').onchange = e => { s.once = e.target.checked; save(); info(); redraw(); };
-$('#snd').onchange = e => { s.snd = e.target.checked; save(); };
-$('#go').onclick = call;
-$('#reset').onclick = () => { if(!busy) reset(); };
-$('#banner').onclick = () => $('#banner').hidden = true;
-$('#g-box').onclick = e => { const b = e.target.closest('.box'); if(b) openBox(b); };
-document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { if(!busy){ setGame(b.dataset.game); save(); } });
-document.addEventListener('keydown', e => { if(e.code === 'Space' && !$('#p-main').hidden && !e.target.closest('input,textarea,select,button')){ e.preventDefault(); call(); } });
-const resize = () => { if(busy) return; if(s.game === 'reel') fit(); if(s.game === 'wheel') drawWheel(drawn); };
-addEventListener('resize', resize);
-document.addEventListener('fullscreenchange', () => setTimeout(resize, 150));
-fullscreen($('#full'), $('#stage'));
-fxSwitch(s, save);
-addHost($('#stage'), $('#left'));
-decorate($('#stage'), ['🎈','⭐','🎵','🍭','✨','🎈']);
-decorate($('#banner'), ['🎈','🎊','⭐','🎈'], 14);
-for(let i = 0; i < 24; i++){
-  const a = i / 24 * 2 * Math.PI, b = document.createElement('i');
-  b.className = 'bulb';
-  b.style.cssText = `left:calc(${50 + 50 * Math.cos(a)}% + ${4 * Math.cos(a)}px);top:calc(${50 + 50 * Math.sin(a)}% + ${4 * Math.sin(a)}px)`;
-  $('#g-wheel').append(b);
-}
-info(); setGame(s.game);
-document.fonts?.ready.then(resize);
-const show = tabs(s.tab || (saved ? 'main' : 'list'), id => { s.tab = id; if(saved || id === 'main') save(); if(id === 'main') redraw(); });
-$('#done').onclick = () => show('main');
 </script>
 </body>
 </html>
