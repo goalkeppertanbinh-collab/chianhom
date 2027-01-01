@@ -67,6 +67,8 @@ canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
 .badge{display:inline-block;min-width:24px;margin-left:5px;padding:0 7px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:12px}
 .panel{display:flex;flex-direction:column;gap:14px}
+.maxed{position:fixed!important;inset:0;z-index:12;width:100%;height:100%;margin:0;overflow:auto!important;border:0!important;border-radius:0!important}
+html.no-scroll{overflow:hidden}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
 .games button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:6px 3px;font-size:13px}
 .games button span{font-size:24px;line-height:1.2}
@@ -116,7 +118,7 @@ canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </div>
 <style>
 .arena{display:flex;flex-direction:column;gap:12px}
-.arena:fullscreen{background:var(--bg);color:var(--ink);padding:24px;overflow:auto}
+.arena.maxed{color:var(--ink)}
 #pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px;border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#59318f,#1b0f36);color:#fff}
 #pool span{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:600;border:1px solid rgba(255,255,255,.28)}
 #pool.shake span{animation:shake .25s ease-in-out infinite alternate}
@@ -188,7 +190,8 @@ body:not(.fx-on) .owl,body:not(.fx-on) .owl *{animation:none}
 .stage{isolation:isolate;border:5px solid #fff;background:var(--s1);box-shadow:0 0 0 4px var(--s1),0 24px 40px -22px #000;border-radius:30px}
 .stage::before{content:"";position:absolute;z-index:-2;width:2200px;height:2200px;left:calc(50% - 1100px);top:calc(300px - 1100px);pointer-events:none;background:repeating-conic-gradient(var(--s1) 0 10deg,var(--s2) 10deg 20deg);animation:turn 70s linear infinite}
 @keyframes turn{to{rotate:360deg}}
-.stage:fullscreen{border:0;border-radius:0}
+.stage.maxed{box-shadow:none}
+.stage.maxed::before{position:fixed}
 .t-reel{--s1:#6d28d9;--s2:#7c3aed}
 .t-wheel{--s1:#c81e6e;--s2:#e0348a}
 .t-race{--s1:#0a78c9;--s2:#1290e2}
@@ -218,16 +221,8 @@ body:not(.fx-on) .owl,body:not(.fx-on) .owl *{animation:none}
 .spinning .hub{animation:turn .6s linear infinite}
 
 /* đường đua */
-#g-race{padding:14px 10px;gap:9px;border-radius:24px;background:radial-gradient(circle,rgba(255,255,255,.18) 2px,transparent 3px) 0 0/22px 22px,#37a34a;box-shadow:inset 0 0 0 4px rgba(255,255,255,.55)}
-#g-race .who{color:#fff;font:700 15px/1.2 var(--f-fun);text-shadow:0 1px 3px #0009}
-.track{height:44px;border-right:0;background:radial-gradient(circle at 12px -5px,transparent 12px,rgba(255,255,255,.45) 13px,transparent 15px) 0 0/24px 15px,radial-gradient(circle at 12px -5px,transparent 12px,rgba(255,255,255,.28) 13px,transparent 15px) 12px 22px/24px 15px,#1689d6;animation:wave 1.1s linear infinite}
-@keyframes wave{to{background-position:24px 0,-12px 22px,0 0}}
-.track::after{content:"🏁";position:absolute;right:0;top:50%;translate:0 -50%;font-size:21px}
-.duck{z-index:2;top:1px;width:38px;font-size:31px;line-height:40px}
-.lane.lead .duck::after{content:"👑";position:absolute;left:10px;top:-14px;font-size:17px;line-height:1}
-.spinning .duck{animation:bob .18s ease-in-out infinite alternate}
-.lane.first .who{color:#ffe45c}
-.lane.first .duck{animation:jump .3s ease-in-out infinite alternate}
+#g-race{padding:10px 8px;border-radius:24px;background:radial-gradient(circle,rgba(255,255,255,.18) 2px,transparent 3px) 0 0/22px 22px,#2f9e44;box-shadow:inset 0 0 0 4px rgba(255,255,255,.55)}
+.orb{display:block;width:29px;height:29px;margin:2px 0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,#ffd166 20%,#f97316 56%,#8a2c0b 100%);box-shadow:0 4px 5px rgba(0,0,0,.35)}
 
 /* hộp quà */
 #g-box{gap:14px 11px;padding-top:12px}
@@ -256,7 +251,7 @@ body:not(.fx-on) .owl,body:not(.fx-on) .owl *{animation:none}
 .arena{--sky1:#9bdcff;--sky2:#e4f7ff;--sky3:#c9f2b0;position:relative;isolation:isolate;padding:12px;border:5px solid #fff;border-radius:30px;background:linear-gradient(180deg,var(--sky1),var(--sky2) 45%,var(--sky3));box-shadow:0 0 0 4px #ff8fc0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .arena{--sky1:#17295a;--sky2:#243763;--sky3:#1d4a38;border-color:#3b4670}}
 :root[data-theme="dark"] .arena{--sky1:#17295a;--sky2:#243763;--sky3:#1d4a38;border-color:#3b4670}
-.arena:fullscreen{border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,var(--sky1),var(--sky2) 45%,var(--sky3))}
+.arena.maxed{box-shadow:none;padding:24px}
 .arena .bubble{border:3px solid #ff8fc0}
 .arena .bubble::before{border-right-color:#ff8fc0}
 .arena #go{flex:1 0 100%;min-height:58px;border:0;border-radius:99px;color:#3a1d00;background:linear-gradient(180deg,#ffe27a,#ffb020);font:800 22px var(--f-fun);box-shadow:0 6px 0 #a96a00}
@@ -352,10 +347,25 @@ function tone(freq, dur, when = 0, vol = .07){
   o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur);
 }
 const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .4, i * .11, .14));
+/* Toàn màn hình: nếu trình duyệt hoặc web nhúng không cho, phóng to kín cửa sổ thay thế */
 function fullscreen(btn, el){
-  if(!document.fullscreenEnabled){ btn.hidden = true; return; }
-  btn.onclick = () => { if(document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen().catch(() => toast('Không mở được toàn màn hình')); };
-  document.addEventListener('fullscreenchange', () => btn.textContent = document.fullscreenElement ? 'Thu nhỏ' : 'Toàn màn hình');
+  const set = on => {
+    if(el.classList.contains('maxed') === on) return;
+    el.classList.toggle('maxed', on); document.documentElement.classList.toggle('no-scroll', on);
+    btn.textContent = on ? 'Thu nhỏ' : 'Toàn màn hình';
+    setTimeout(() => dispatchEvent(new Event('resize')), 150);
+  };
+  const inPage = () => {
+    set(true);
+    if(window.self !== window.top) toast('Web đang nhúng trang này trong khung nên chỉ phóng to được trong khung.');
+  };
+  btn.onclick = () => {
+    if(el.classList.contains('maxed')){ if(document.fullscreenElement) document.exitFullscreen(); set(false); return; }
+    if(document.fullscreenEnabled && el.requestFullscreen) el.requestFullscreen().then(() => set(true), inPage);
+    else inPage();
+  };
+  document.addEventListener('fullscreenchange', () => set(document.fullscreenElement === el));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.fullscreenElement) set(false); });
 }
 const lockTabs = on => document.querySelectorAll('[role=tab]').forEach(b => b.disabled = on);
 function tabs(initial, onShow){
